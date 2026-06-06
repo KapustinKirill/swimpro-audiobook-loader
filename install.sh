@@ -4,7 +4,7 @@ set -euo pipefail
 OWNER="KapustinKirill"
 REPO="swimpro-audiobook-loader"
 APP_NAME="SwimPro Audiobook Loader.app"
-INSTALL_DIR="/Applications"
+INSTALL_DIR="${INSTALL_DIR:-/Applications}"
 TMP_DIR="$(mktemp -d)"
 
 cleanup() {
@@ -27,9 +27,14 @@ if [ ! -d "$TMP_DIR/$APP_NAME" ]; then
 fi
 
 echo "Installing to $INSTALL_DIR..."
-rm -rf "$INSTALL_DIR/$APP_NAME"
-cp -R "$TMP_DIR/$APP_NAME" "$INSTALL_DIR/"
-xattr -dr com.apple.quarantine "$INSTALL_DIR/$APP_NAME" 2>/dev/null || true
+SUDO=()
+if [ ! -w "$INSTALL_DIR" ]; then
+  SUDO=(sudo)
+fi
+
+"${SUDO[@]}" rm -rf "$INSTALL_DIR/$APP_NAME"
+"${SUDO[@]}" cp -R "$TMP_DIR/$APP_NAME" "$INSTALL_DIR/"
+"${SUDO[@]}" xattr -dr com.apple.quarantine "$INSTALL_DIR/$APP_NAME" 2>/dev/null || true
 
 echo "Installed: $INSTALL_DIR/$APP_NAME"
 open "$INSTALL_DIR/$APP_NAME"
